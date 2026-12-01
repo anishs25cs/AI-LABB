@@ -1,0 +1,26 @@
+from itertools import product
+
+
+symbols = ['P', 'Q']
+
+
+
+def KB(P, Q):
+    return (not P or Q) and P
+
+
+def query(P, Q):
+    return Q
+
+entails = True
+
+for P, Q in product([True, False], repeat=2):
+    if KB(P, Q):
+        if not query(P, Q):
+            entails = False
+            print("Counterexample:", P, Q)
+
+if entails:
+    print("KB entails the query")
+else:
+    print("KB does not entail the query")

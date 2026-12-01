@@ -1,0 +1,49 @@
+def resolve(c1, c2):
+    resolvents = []
+
+    for literal in c1:
+        opposite = "-" + literal if not literal.startswith("-") else literal[1:]
+
+        if opposite in c2:
+            new_clause = (set(c1) | set(c2)) - {literal, opposite}
+            resolvents.append(list(new_clause))
+
+    return resolvents
+
+
+def resolution(KB, query):
+    clauses = KB + [[ "-" + query if not query.startswith("-") else query[1:] ]]
+
+    while True:
+        new_clauses = []
+
+        for i in range(len(clauses)):
+            for j in range(i + 1, len(clauses)):
+                resolvents = resolve(clauses[i], clauses[j])
+
+                for clause in resolvents:
+                    if len(clause) == 0:
+                        return True  # Empty clause found
+
+                    if clause not in clauses and clause not in new_clauses:
+                        new_clauses.append(clause)
+
+        if not new_clauses:
+            return False
+
+        clauses.extend(new_clauses)
+
+
+
+
+KB = [
+    ["-P", "Q"],   # P -> Q
+    ["P"]          # P is true
+]
+
+query = "Q"
+
+if resolution(KB, query):
+    print("Query is entailed by the Knowledge Base")
+else:
+    print("Query is NOT entailed by the Knowledge Base")
